@@ -1,0 +1,42 @@
+PROJECT:=MyProgram
+
+BUILD_DIR:=build
+
+SRCS:=$(wildcard *.c)
+
+OBJS:=$(addprefix ${BUILD_DIR}/,${SRCS:.c=.o})
+
+DEPS:=$(addprefix ${BUILD_DIR}/,${SRCS:.c=.d})
+
+PROGRAM:=${BUILD_DIR}/${PROJECT}
+
+CC_BIN:=gcc
+
+CC_FLAGS:=-Wall
+
+LD_FLAGS:=${CC_FLAGS}
+
+default: ${PROGRAM}
+
+run: default
+	${PROGRAM}
+
+${PROGRAM}:${OBJS} | ${BUILD_DIRs}
+	${CC_BIN} ${LD_FLAGS} -o $@ $^
+
+${BUILD_DIR}/%.o: %.c | ${BUILD_DIR}
+	${CC_BIN} ${CC_FLAGS} -o $@ -c $<
+
+${BUILD_DIR}/%.d:%.c | ${BUILD_DIR}
+	${CC_BIN} ${CC_FLAGS} -MM -o $@ $<
+	sed -r -e 's|$*\.o|${BUILD_DIR}/$*.o $@|g' -i $@
+
+${BUILD_DIR}:
+	mkdir -p $@
+
+clean:
+	rm -rf $(BUILD_DIR)
+
+ifeq ($(filter clean,${MAKECMDGOALS}),)
+    sinclude ${DEPS}
+endif
